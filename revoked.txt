@@ -1,0 +1,1 @@
+# one SHA-256 hash per line of any key you want to disable
