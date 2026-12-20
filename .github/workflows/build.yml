@@ -1,0 +1,34 @@
+name: Build KYVO Premium
+on:
+  push:
+    branches: [main]
+    paths:
+      - "kyvo_premium.py"
+      - ".github/workflows/**"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Optional release tag (leave empty for automatic)"
+        required: false
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller
+      - run: pyinstaller --onefile --windowed --uac-admin --name KYVO_Premium kyvo_premium.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KYVO_Premium
+          path: dist/KYVO_Premium.exe
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version || format('v1.{0}', github.run_number) }}
+          name: KYVO Premium ${{ inputs.version || format('v1.{0}', github.run_number) }}
+          files: dist/KYVO_Premium.exe
+          make_latest: true
